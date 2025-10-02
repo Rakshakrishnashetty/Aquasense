@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Water Quality Input</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-image: url('/static/bg.jpg');
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+    .form-container {
+      background-color: rgba(255, 255, 255, 0.95);
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.2);
+      margin-top: 40px;
+      max-width: 900px;
+    }
+    .form-group {
+      margin-bottom: 25px;
+    }
+    .range-info {
+      font-size: 0.8rem;
+      color: #6c757d;
+      margin-top: 5px;
+    }
+    label {
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container d-flex justify-content-center">
+    <div class="form-container w-100">
+      <h3 class="text-center mb-4">Enter Water Quality Parameters</h3>
+      <form method="POST" action="/predict">
+        <div class="row">
+          {% for param in [
+            ('aluminium', 'mg/L', '0 - 0.2'),
+            ('ammonia', 'mg/L', '0 - 0.5'),
+            ('arsenic', 'mg/L', '0 - 0.01'),
+            ('barium', 'mg/L', '0 - 2'),
+            ('cadmium', 'mg/L', '0 - 0.005'),
+            ('chloramine', 'mg/L', '0 - 4'),
+            ('chromium', 'mg/L', '0 - 0.1'),
+            ('copper', 'mg/L', '0 - 1.3'),
+            ('flouride', 'mg/L', '0.7 - 1.5'),
+            ('bacteria', 'CFU/100mL', '0'),
+            ('viruses', 'PFU/mL', '0'),
+            ('lead', 'mg/L', '0 - 0.015'),
+            ('nitrates', 'mg/L', '0 - 10'),
+            ('nitrites', 'mg/L', '0 - 1'),
+            ('mercury', 'mg/L', '0 - 0.002'),
+            ('perchlorate', 'mg/L', '0 - 0.015'),
+            ('radium', 'pCi/L', '0 - 5'),
+            ('selenium', 'mg/L', '0 - 0.05'),
+            ('silver', 'mg/L', '0 - 0.1'),
+            ('uranium', 'μg/L', '0 - 30')
+          ] %}
+          <div class="col-md-6">
+            <div class="form-group">
+              <label for="{{ param[0] }}">{{ param[0]|capitalize }}</label>
+              <div class="input-group">
+                <input type="number" step="any" name="{{ param[0] }}" id="{{ param[0] }}" class="form-control" required>
+                <span class="input-group-text">{{ param[1] }}</span>
+              </div>
+              <div class="range-info">Recommended: {{ param[2] }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="text-center">
+          <button type="submit" class="btn btn-primary mt-3 px-5">Predict</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,93 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<style>
+  body {
+    background: url("{{ url_for('static', filename='bg.jpg') }}") no-repeat center center fixed;
+    background-size: cover;
+    min-height: 100vh;
+    backdrop-filter: brightness(90%);
+  }
+</style>
+
+<div class="container py-4">
+  <h2 class="mb-4 text-white">Water Quality Prediction</h2>
+
+  <!-- ✅ Prediction Result Display -->
+  {% if prediction %}
+    <div class="alert alert-{{ 'success' if prediction == 'Safe' else 'danger' }} fs-5">
+      <strong>Final Prediction:</strong> Water is <span class="fw-bold">{{ prediction }}</span><br>
+      {% if prediction == 'Safe' %}
+        ✅ The water is suitable for drinking as per WHO standards.
+      {% else %}
+        ⚠️ The water is unsafe for drinking. Suggested actions:
+        <ul>
+          <li>Use advanced filtration methods (RO, UV, or Activated Carbon)</li>
+          <li>Boil water before consumption</li>
+          <li>Test water regularly</li>
+          <li>Contact local authorities for proper treatment</li>
+        </ul>
+      {% endif %}
+    </div>
+
+    <!-- ✅ Download PDF Button -->
+    <form method="POST" action="/download-pdf" class="mb-4">
+      {% for key, value in form_data.items() %}
+        <input type="hidden" name="{{ key }}" value="{{ value }}">
+      {% endfor %}
+      <input type="hidden" name="prediction" value="{{ prediction }}">
+      <button type="submit" class="btn btn-outline-light">⬇️ Download PDF Report</button>
+    </form>
+  {% endif %}
+
+  <!-- ✅ WHO Guidelines Table -->
+  {% if form_data %}
+  <div class="table-responsive bg-white rounded shadow">
+    <table class="table table-bordered table-hover mb-0">
+      <thead class="table-primary">
+        <tr>
+          <th>Parameter</th>
+          <th>Your Value</th>
+          <th>WHO Limit</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% set who_limits = {
+          'aluminium': 0.2, 'ammonia': 1.5, 'arsenic': 0.01, 'barium': 0.7,
+          'cadmium': 0.003, 'chloramine': 3, 'chromium': 0.05, 'copper': 2,
+          'flouride': 1.5, 'bacteria': 0, 'viruses': 0, 'lead': 0.01,
+          'nitrates': 50, 'nitrites': 3, 'mercury': 0.006, 'perchlorate': 0.07,
+          'radium': 0.001, 'selenium': 0.04, 'silver': 0.1, 'uranium': 0.03
+        } %}
+
+        {% set units = {
+          'aluminium': 'mg/L', 'ammonia': 'mg/L', 'arsenic': 'mg/L', 'barium': 'mg/L',
+          'cadmium': 'mg/L', 'chloramine': 'mg/L', 'chromium': 'mg/L', 'copper': 'mg/L',
+          'flouride': 'mg/L', 'bacteria': 'CFU/mL', 'viruses': 'PFU/mL', 'lead': 'mg/L',
+          'nitrates': 'mg/L', 'nitrites': 'mg/L', 'mercury': 'mg/L', 'perchlorate': 'mg/L',
+          'radium': 'Bq/L', 'selenium': 'mg/L', 'silver': 'mg/L', 'uranium': 'mg/L'
+        } %}
+
+        {% for param, value in form_data.items() %}
+          {% set val = value | float %}
+          {% set limit = who_limits[param] %}
+          <tr>
+            <td class="fw-semibold">{{ param|capitalize }}</td>
+            <td>{{ val }} {{ units[param] }}</td>
+            <td>{{ limit }} {{ units[param] }}</td>
+            <td class="text-center">
+              {% if val <= limit %}
+                <span class="text-success fw-bold">✔ Safe</span>
+              {% else %}
+                <span class="text-danger fw-bold">❌ Unsafe</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
